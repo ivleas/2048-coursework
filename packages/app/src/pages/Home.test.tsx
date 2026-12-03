@@ -1,16 +1,18 @@
+import React from 'react'
+
 import { render, screen } from '@testing-library/react'
 import { BrowserRouter } from 'react-router-dom'
 
 import { Home } from './Home'
 
 describe('Home', () => {
-  it('renders welcome message', () => {
+  it('renders title', () => {
     render(
       <BrowserRouter>
         <Home />
       </BrowserRouter>
     )
-    expect(screen.getByText('Добро пожаловать в игру 2048!')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('2048')
   })
 
   it('renders start game button', () => {
@@ -19,6 +21,15 @@ describe('Home', () => {
         <Home />
       </BrowserRouter>
     )
-    expect(screen.getByText('Начать игру')).toBeInTheDocument()
+    expect(screen.getByText('🎮 Начать игру')).toBeInTheDocument()
+  })
+
+  it('renders history button', () => {
+    render(
+      <BrowserRouter>
+        <Home />
+      </BrowserRouter>
+    )
+    expect(screen.getByText('📜 История игр')).toBeInTheDocument()
   })
 })

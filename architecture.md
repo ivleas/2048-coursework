@@ -13,7 +13,15 @@
 packages/app/
 ├── src/
 │   ├── components/
-│   │   └── Layout.tsx
+│   │   ├── Layout.tsx
+│   │   └── GameBoard.test.tsx
+│   ├── engine/
+│   │   ├── types.ts
+│   │   ├── GameEngine.ts
+│   │   ├── GameEngine.test.ts
+│   │   ├── HistoryStack.ts
+│   │   ├── StorageService.ts
+│   │   └── index.ts
 │   ├── pages/
 │   │   ├── Home.tsx
 │   │   ├── Home.test.tsx
@@ -23,6 +31,7 @@ packages/app/
 │   │   └── Profile.tsx
 │   ├── router.tsx
 │   ├── App.tsx
+│   ├── App.css
 │   ├── main.tsx
 │   └── setupTests.ts
 ├── index.html
@@ -34,10 +43,10 @@ packages/app/
 ```
 
 **Архитектурные модули игры:**
-- `GameEngine` — логика поля 4×4, сдвига и слияния плиток.
-- `HistoryStack` — стек состояний для реализации отмены хода (Undo).
-- `StorageService` — сервис сохранения и загрузки прогресса в `localStorage`.
-- `Grid` и `Tile` — компоненты отрисовки игрового поля и плиток (будут реализованы на следующих этапах).
+- `GameEngine` — логика поля 4×4, сдвига и слияния плиток. Реализован через повороты поля: любое направление сводится к сдвигу влево после поворота.
+- `HistoryStack` — стек состояний для реализации отмены хода (Undo). Хранит копии полей до каждого хода.
+- `StorageService` — сервис сохранения и загрузки прогресса в `localStorage`. Обрабатывает недоступность хранилища через `try/catch`.
+- `types.ts` — общие типы: `Board`, `Direction`, `GameStatus`, `GameState`, `GameRecord`.
 
 **Структура роутинга:**
 - `/` — главная страница (Home), вложена в Layout
@@ -59,6 +68,8 @@ packages/ui-library/
 │   ├── button/
 │   │   ├── Button.tsx
 │   │   └── Button.test.tsx
+│   ├── GameBoard.tsx
+│   ├── ScorePanel.tsx
 │   ├── setupTests.ts
 │   └── index.ts
 ├── package.json
@@ -68,7 +79,9 @@ packages/ui-library/
 ```
 
 **Список компонентов:**
-- `Button` — универсальная кнопка с пропсами `label`, `onClick`, `disabled`
+- `Button` — универсальная кнопка с пропсами `label`, `onClick`, `disabled`, `variant` (primary/secondary), `size` (small/medium/large)
+- `GameBoard` — игровое поле 4×4. Принимает пропс `grid: number[][]`, рендерит плитки с классами `tile--{value}` для цветовой индикации
+- `ScorePanel` — панель счёта и рекорда с кнопками «Отменить ход» и «Новая игра»
 
 ## Используемые библиотеки и версии
 
@@ -78,7 +91,7 @@ packages/ui-library/
 | react-dom | ^19.3.0 | рендеринг в DOM |
 | react-router-dom | ^7.18.5 | клиентский роутинг |
 | typescript | ~5.9.3 | статическая типизация |
-| vite | ^7.1.11 | сборщик приложения |
+| vite | ^7.3.8 | сборщик приложения |
 | @vitejs/plugin-react | ^5.0.4 | поддержка React в Vite |
 | jest | ^30.2.0 | тестирование |
 | jest-environment-jsdom | ^30.2.0 | среда Jest для браузера |
@@ -95,7 +108,34 @@ packages/ui-library/
 Основное приложение подключает библиотеку как локальную зависимость через npm workspaces (`"@my-app/ui-library": "*"` в package.json). Компоненты импортируются стандартным образом:
 
 ```tsx
-import { Button } from '@my-app/ui-library';
+import { Button, GameBoard, ScorePanel } from '@my-app/ui-library';
 ```
 
 Библиотека собирается в формат ES-модулей (папка `dist/`) и автоматически пересобирается при установке зависимостей через скрипт `prepare` в корневом package.json.
+
+## Направление зависимостей
+
+```
+┌─────────────────────────────────────┐
+│            app (игра)               │
+│                                     │
+│   import { Button, GameBoard,       │
+│     ScorePanel } from               │
+│       '@my-app/ui-library'  ────────┼──┐
+│                                     │  │
+└─────────────────────────────────────┘  │
+                                         ▼
+                              ┌──────────────────────┐
+                              │  ui-library          │
+                              │  (общие компоненты)  │
+                              └──────────────────────┘
+```
+
+Зависимости направлены **строго в одну сторону**: приложение знает о библиотеке, но библиотека ничего не знает о приложении. Это позволяет переиспользовать компоненты в других проектах.
+
+## Разделение ответственности
+
+- **`engine/`** — чистая логика игры, без зависимостей от React. Легко тестируется.
+- **`pages/`** — страницы приложения, связывают движок с UI.
+- **`components/`** — каркасные компоненты (Layout).
+- **`ui-library`** — универсальные компоненты, не знают про игру 2048.

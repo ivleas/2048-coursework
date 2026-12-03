@@ -1,20 +1,45 @@
 import React from 'react'
 
-import { Link, Outlet } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
+
+type NavItem = {
+  path: string
+  label: string
+  emoji: string
+}
+
+const navItems: NavItem[] = [
+  { path: '/', label: 'Главная', emoji: '🏠' },
+  { path: '/game', label: 'Игра', emoji: '🎮' },
+  { path: '/history', label: 'История', emoji: '📜' },
+  { path: '/settings', label: 'Настройки', emoji: '⚙️' },
+  { path: '/profile', label: 'Профиль', emoji: '👤' }
+]
 
 export const Layout: React.FC = () => {
+  const location = useLocation()
+
   return (
     <div>
-      <nav style={{ padding: '10px', background: '#eee', marginBottom: '20px' }}>
-        <Link to="/" style={{ marginRight: '15px' }}>Главная</Link>
-        <Link to="/game" style={{ marginRight: '15px' }}>Игра</Link>
-        <Link to="/history" style={{ marginRight: '15px' }}>История</Link>
-        <Link to="/settings" style={{ marginRight: '15px' }}>Настройки</Link>
-        <Link to="/profile">Профиль</Link>
+      <nav className="main-nav">
+        {navItems.map((item) => {
+          const isActive = location.pathname === item.path
+
+          return (
+            <Link
+              key={item.path}
+              to={item.path}
+              className={`nav-link ${isActive ? 'nav-link--active' : ''}`}
+            >
+              <span className="nav-link__emoji">{item.emoji}</span>
+              <span>{item.label}</span>
+            </Link>
+          )
+        })}
       </nav>
-      
-      {/* Outlet — это специальное место, куда React Router будет вставлять текущую страницу */}
-      <Outlet />
+      <main>
+        <Outlet />
+      </main>
     </div>
   )
 }
