@@ -1,13 +1,16 @@
-import type { Board } from './types'
+import type { HistorySnapshot } from './types'
 
 export class HistoryStack {
-  private stack: Board[] = []
+  private stack: HistorySnapshot[] = []
 
-  push(board: Board): void {
-    this.stack.push(board.map((row) => [...row]))
+  push(snapshot: HistorySnapshot): void {
+    this.stack.push({
+      board: snapshot.board.map((row) => [...row]),
+      score: snapshot.score
+    })
   }
 
-  pop(): Board | undefined {
+  pop(): HistorySnapshot | undefined {
     return this.stack.pop()
   }
 

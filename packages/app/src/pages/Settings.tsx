@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useNavigate } from 'react-router-dom'
 
@@ -13,14 +13,29 @@ export const Settings: React.FC = () => {
   const navigate = useNavigate()
   const [showConfirm, setShowConfirm] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  const messageTimer = useRef<number | null>(null)
+
+  const showMessage = useCallback((text: string): void => {
+    if (messageTimer.current !== null) {
+      window.clearTimeout(messageTimer.current)
+    }
+
+    setMessage(text)
+    messageTimer.current = window.setTimeout(() => setMessage(null), 2000)
+  }, [])
+
+  useEffect(() => () => {
+    if (messageTimer.current !== null) {
+      window.clearTimeout(messageTimer.current)
+    }
+  }, [])
 
   const currentBest = loadBestScore()
 
   const handleResetBestScore = (): void => {
     saveBestScore(0)
-    setMessage('✅ Рекорд сброшен!')
     setShowConfirm(null)
-    setTimeout(() => setMessage(null), 2000)
+    showMessage('✅ Рекорд сброшен!')
   }
 
   const handleClearHistory = (): void => {

@@ -44,9 +44,9 @@ packages/app/
 
 **Архитектурные модули игры:**
 - `GameEngine` — логика поля 4×4, сдвига и слияния плиток. Реализован через повороты поля: любое направление сводится к сдвигу влево после поворота.
-- `HistoryStack` — стек состояний для реализации отмены хода (Undo). Хранит копии полей до каждого хода.
+- `HistoryStack` — стек снимков `{ board, score }` для отмены хода (Undo). Хранит независимые копии поля и счёта до каждого хода.
 - `StorageService` — сервис сохранения и загрузки прогресса в `localStorage`. Обрабатывает недоступность хранилища через `try/catch`.
-- `types.ts` — общие типы: `Board`, `Direction`, `GameStatus`, `GameState`, `GameRecord`.
+- `types.ts` — общие типы: `Board`, `Direction`, `GameStatus`, `GameState`, `GameRecord`, `HistorySnapshot`.
 
 **Структура роутинга:**
 - `/` — главная страница (Home), вложена в Layout
@@ -74,7 +74,7 @@ packages/ui-library/
 │   └── index.ts
 ├── package.json
 ├── tsconfig.json
-├── jest.config.cjs
+├── jest.config.js
 └── eslint.config.js
 ```
 
@@ -102,6 +102,16 @@ packages/ui-library/
 | eslint-plugin-import | ^2.32.0 | контроль порядка импортов |
 | @testing-library/react | ^16.3.0 | тестирование React-компонентов |
 | @testing-library/jest-dom | ~6.9.1 | дополнительные матчеры для Jest |
+| @testing-library/dom | ^10.0.0 | DOM-утилиты Testing Library |
+| @testing-library/user-event | ^14.6.1 | эмуляция пользовательских событий |
+| ts-jest | ^29.4.5 | транспиляция TypeScript для Jest |
+| @types/jest | ^30.0.0 | типы Jest |
+| @types/react | ^19.3.0 | типы React |
+| @types/react-dom | ^19.3.0 | типы ReactDOM |
+| @types/node | ^26.6.4 | типы Node.js |
+| eslint-plugin-react-refresh | ^0.5.7 | правила React Refresh для ESLint |
+| globals | ^17.13.0 | наборы глобальных переменных для ESLint |
+| identity-obj-proxy | ^3.0.0 | мок CSS-импортов в тестах |
 
 ## Использование библиотеки компонентов
 

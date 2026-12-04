@@ -1,4 +1,12 @@
-export type { Board, CellValue, Direction, GameStatus, GameState, GameRecord } from './types'
+export type {
+  Board,
+  CellValue,
+  Direction,
+  GameStatus,
+  GameState,
+  GameRecord,
+  HistorySnapshot
+} from './types'
 
 export {
   createEmptyBoard,

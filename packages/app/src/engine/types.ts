@@ -11,7 +11,6 @@ export interface GameState {
   score: number
   bestScore: number
   status: GameStatus
-  history: GameRecord[]
 }
 
 export interface GameRecord {
@@ -19,4 +18,9 @@ export interface GameRecord {
   score: number
   date: string
   won: boolean
+}
+
+export interface HistorySnapshot {
+  board: Board
+  score: number
 }

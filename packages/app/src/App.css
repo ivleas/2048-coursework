@@ -335,11 +335,6 @@ body {
   50% { transform: scale(1.05); }
 }
 
-@keyframes bounce {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-}
-
 /* ===== ФУТЕР ===== */
 .app-footer {
   margin-top: 40px;
@@ -398,11 +393,4 @@ body {
 
 .nav-link__emoji {
   font-size: 18px;
-}
-
-.tile--big {
-  background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
-  color: #ffffff;
-  box-shadow: 0 0 25px rgba(255, 215, 0, 1), 0 7px 24px rgba(255, 140, 0, 0.9);
-  animation: bounce 1s ease-in-out infinite;
 }

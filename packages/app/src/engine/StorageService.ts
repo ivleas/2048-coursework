@@ -30,7 +30,11 @@ export function loadGameState(): GameState | null {
 }
 
 export function clearGameState(): void {
-  localStorage.removeItem(GAME_STATE_KEY)
+  try {
+    localStorage.removeItem(GAME_STATE_KEY)
+  } catch {
+    // хранилище недоступно — работаем без сохранения
+  }
 }
 
 export function saveBestScore(score: number): void {
@@ -83,5 +87,9 @@ export function loadHistory(): GameRecord[] {
 }
 
 export function clearHistory(): void {
-  localStorage.removeItem(HISTORY_KEY)
+  try {
+    localStorage.removeItem(HISTORY_KEY)
+  } catch {
+    // хранилище недоступно — работать без сохранения
+  }
 }

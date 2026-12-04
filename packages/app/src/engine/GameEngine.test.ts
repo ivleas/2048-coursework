@@ -11,6 +11,10 @@ import {
 } from './GameEngine'
 
 describe('GameEngine', () => {
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
   describe('createEmptyBoard', () => {
     it('создаёт поле 4x4, заполненное нулями', () => {
       const board = createEmptyBoard()
@@ -47,6 +51,16 @@ describe('GameEngine', () => {
       const addedValue = newBoard.flat().find((cell) => cell !== 0)
 
       expect([2, 4]).toContain(addedValue)
+    })
+
+    it('создаёт плитку 4, если случайное значение не меньше 0.9', () => {
+      jest.spyOn(Math, 'random').mockReturnValue(0.95)
+
+      const board = createEmptyBoard()
+      const newBoard = addRandomTile(board)
+      const addedValue = newBoard.flat().find((cell) => cell !== 0)
+
+      expect(addedValue).toBe(4)
     })
 
     it('не изменяет поле, если нет пустых клеток', () => {

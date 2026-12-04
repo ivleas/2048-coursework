@@ -8,7 +8,8 @@ import {
   canMove,
   checkStatus,
   clearGameState,
-  createEmptyBoard,
+  createInitialBoard,
+  HistoryStack,
   loadBestScore,
   loadGameState,
   move,
@@ -17,126 +18,142 @@ import {
   saveGameState,
   type Board,
   type Direction,
-  type GameRecord,
+  type GameState,
   type GameStatus
 } from '../engine'
 
-type HistoryEntry = {
-  grid: Board
-  scoreGained: number
+const WINNING_TILE = 2048
+
+function hasWinningTile(board: Board): boolean {
+  return board.some((row) => row.includes(WINNING_TILE))
 }
 
 export const Game: React.FC = () => {
   const navigate = useNavigate()
 
-  const [grid, setGrid] = useState<Board>(() => {
-    const saved = loadGameState()
+  const [savedState] = useState<GameState | null>(loadGameState)
 
-    return saved?.board ?? addRandomTile(createEmptyBoard())
-  })
+  const savedWon = savedState !== null && hasWinningTile(savedState.board)
 
-  const [score, setScore] = useState<number>(() => {
-    const saved = loadGameState()
+  const [grid, setGrid] = useState<Board>(() => savedState?.board ?? createInitialBoard())
 
-    return saved?.score ?? 0
-  })
+  const [score, setScore] = useState<number>(() => savedState?.score ?? 0)
 
   const [highScore, setHighScore] = useState<number>(() => loadBestScore())
 
-  const [history, setHistory] = useState<HistoryEntry[]>([])
+  const [gameOver, setGameOver] = useState<boolean>(
+    () => savedState !== null && !savedWon && !canMove(savedState.board)
+  )
 
-  const [gameOver, setGameOver] = useState<boolean>(() => {
-    const saved = loadGameState()
+  const [hasWon, setHasWon] = useState<boolean>(savedWon)
 
-    return saved?.status === 'lost'
-  })
+  const [showWin, setShowWin] = useState<boolean>(false)
 
   const [storageWarning, setStorageWarning] = useState<boolean>(false)
 
+  const [history] = useState<HistoryStack>(() => new HistoryStack())
+
   const handleNewGame = useCallback((): void => {
-    if (!gameOver) {
-      const record: GameRecord = {
-        id: Date.now().toString(),
-        score,
-        date: new Date().toISOString(),
-        won: false
-      }
-
-      saveGameRecord(record)
-    }
-
-    setHistory([])
-    setGrid(addRandomTile(createEmptyBoard()))
+    history.clear()
+    setGrid(createInitialBoard())
     setScore(0)
     setGameOver(false)
+    setHasWon(false)
+    setShowWin(false)
+    setStorageWarning(false)
     clearGameState()
-  }, [score, gameOver])
+  }, [history])
+
+  const handleContinue = useCallback((): void => {
+    setShowWin(false)
+  }, [])
 
   const handleUndo = useCallback((): void => {
-    if (history.length === 0 || gameOver) {
+    if (gameOver) {
       return
     }
 
-    const lastEntry = history[history.length - 1]
+    const snapshot = history.pop()
 
-    setHistory((prev) => prev.slice(0, -1))
-    setGrid(lastEntry.grid)
-    setScore((prev) => Math.max(0, prev - lastEntry.scoreGained))
-  }, [history, gameOver])
+    if (snapshot === undefined) {
+      return
+    }
+
+    setGrid(snapshot.board)
+    setScore(snapshot.score)
+    setShowWin(false)
+    setHasWon(hasWinningTile(snapshot.board))
+
+    const saved = saveGameState({
+      board: snapshot.board,
+      score: snapshot.score,
+      bestScore: highScore,
+      status: 'playing'
+    })
+
+    setStorageWarning(!saved)
+  }, [history, gameOver, highScore])
 
   const handleMove = useCallback(
     (direction: Direction): void => {
-      if (gameOver) {
+      if (gameOver || showWin) {
         return
       }
 
       const result = move(grid, direction)
 
-      if (result.moved) {
-        setHistory((prev) => [
-          ...prev,
-          { grid: grid.map((row) => [...row]), scoreGained: result.scoreGained }
-        ])
-
-        const gridWithNewTile = addRandomTile(result.newBoard)
-        const newScore = score + result.scoreGained
-        const newHighScore = Math.max(highScore, newScore)
-        const status: GameStatus = checkStatus(gridWithNewTile)
-
-        setGrid(gridWithNewTile)
-        setScore(newScore)
-        setHighScore(newHighScore)
-
-        if (newScore > highScore) {
-          saveBestScore(newHighScore)
-        }
-
-        const saved = saveGameState({
-          board: gridWithNewTile,
-          score: newScore,
-          bestScore: newHighScore,
-          status,
-          history: []
-        })
-
-        if (!saved) {
-          setStorageWarning(true)
-        }
-
-        if (status === 'lost') {
-          setGameOver(true)
-          const record: GameRecord = {
-            id: Date.now().toString(),
-            score: newScore,
-            date: new Date().toISOString(),
-            won: false
-          }
-
-          saveGameRecord(record)
-        }
+      if (!result.moved) {
+        return
       }
+
+      history.push({ board: grid, score })
+
+      const gridWithNewTile = addRandomTile(result.newBoard)
+      const newScore = score + result.scoreGained
+      const newHighScore = Math.max(highScore, newScore)
+      const wonNow = !hasWon && checkStatus(gridWithNewTile) === 'won'
+      const lostNow = !canMove(gridWithNewTile)
+      const status: GameStatus = wonNow ? 'won' : lostNow ? 'lost' : 'playing'
+
+      setGrid(gridWithNewTile)
+      setScore(newScore)
+      setHighScore(newHighScore)
+
+      if (newScore > highScore) {
+        saveBestScore(newHighScore)
+      }
+
+      if (wonNow) {
+        setHasWon(true)
+        setShowWin(true)
+        saveGameRecord({
+          id: Date.now().toString(),
+          score: newScore,
+          date: new Date().toISOString(),
+          won: true
+        })
+      }
+
+      if (lostNow && !wonNow) {
+        setGameOver(true)
+        saveGameRecord({
+          id: Date.now().toString(),
+          score: newScore,
+          date: new Date().toISOString(),
+          won: false
+        })
+      }
+
+      const saved = saveGameState({
+        board: gridWithNewTile,
+        score: newScore,
+        bestScore: newHighScore,
+        status
+      })
+
+      setStorageWarning(!saved)
     },
-    [grid, score, highScore, gameOver]
+    [grid, score, highScore, gameOver, hasWon, showWin, history]
   )
 
   const handleBack = useCallback((): void => {
@@ -186,6 +203,7 @@ export const Game: React.FC = () => {
 
         <div className="game-area">
           <GameBoard grid={grid} />
+
           {gameOver && (
             <div className="game-over-overlay">
               <div className="game-over-message">
@@ -197,6 +215,28 @@ export const Game: React.FC = () => {
               </div>
             </div>
           )}
+
+          {showWin && !gameOver && (
+            <div className="game-over-overlay">
+              <div className="game-over-message">
+                <h2>Вы победили! 🎉</h2>
+                <p>Счёт: {score}</p>
+                {hasMoves && (
+                  <button onClick={handleContinue} className="new-game-btn">
+                    Продолжить
+                  </button>
+                )}
+                <button
+                  onClick={handleNewGame}
+                  className="new-game-btn"
+                  style={{ marginTop: '12px' }}
+                >
+                  Новая игра
+                </button>
+              </div>
+            </div>
+          )}
+
           {storageWarning && (
             <div
               style={{
@@ -218,7 +258,7 @@ export const Game: React.FC = () => {
         <button onClick={handleBack}>На главную</button>
       </div>
 
-      {!hasMoves && !gameOver && (
+      {!hasMoves && !gameOver && !showWin && (
         <p style={{ color: '#f65e3b', marginTop: '16px', textAlign: 'center' }}>
           Нет доступных ходов!
         </p>
