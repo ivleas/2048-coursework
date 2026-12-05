@@ -88,7 +88,7 @@ export const Home: React.FC = () => {
         >
           <div className="card__title">Как играть?</div>
           <div className="card__content" style={{ lineHeight: '1.6' }}>
-            <p>Используй <strong>стрелки на клавиатуре</strong> или кнопки на экране, чтобы двигать плитки.</p>
+            <p>Используй <strong>стрелки на клавиатуре,</strong> чтобы двигать плитки.</p>
             <p>Одинаковые плитки <strong>сливаются</strong> при столкновении.</p>
             <p>Собери плитку <strong>2048</strong>, чтобы победить! 🎉</p>
           </div>

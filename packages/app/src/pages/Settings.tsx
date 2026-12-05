@@ -24,42 +24,42 @@ export const Settings: React.FC = () => {
     messageTimer.current = window.setTimeout(() => setMessage(null), 2000)
   }, [])
 
-  useEffect(() => () => {
-    if (messageTimer.current !== null) {
-      window.clearTimeout(messageTimer.current)
-    }
-  }, [])
+  useEffect(
+    () => () => {
+      if (messageTimer.current !== null) {
+        window.clearTimeout(messageTimer.current)
+      }
+    },
+    []
+  )
 
   const currentBest = loadBestScore()
 
-  const handleResetBestScore = (): void => {
+  const handleResetBestScore = useCallback((): void => {
     saveBestScore(0)
     setShowConfirm(null)
     showMessage('✅ Рекорд сброшен!')
-  }
+  }, [showMessage])
 
-  const handleClearHistory = (): void => {
+  const handleClearHistory = useCallback((): void => {
     clearHistory()
-    setMessage('✅ История очищена!')
     setShowConfirm(null)
-    setTimeout(() => setMessage(null), 2000)
-  }
+    showMessage('✅ История очищена!')
+  }, [showMessage])
 
-  const handleClearGame = (): void => {
+  const handleClearGame = useCallback((): void => {
     clearGameState()
-    setMessage('✅ Прогресс игры очищен!')
     setShowConfirm(null)
-    setTimeout(() => setMessage(null), 2000)
-  }
+    showMessage('✅ Прогресс игры очищен!')
+  }, [showMessage])
 
-  const handleResetAll = (): void => {
+  const handleResetAll = useCallback((): void => {
     saveBestScore(0)
     clearHistory()
     clearGameState()
-    setMessage('✅ Все данные сброшены!')
     setShowConfirm(null)
-    setTimeout(() => setMessage(null), 2000)
-  }
+    showMessage('✅ Все данные сброшены!')
+  }, [showMessage])
 
   return (
     <div className="app">

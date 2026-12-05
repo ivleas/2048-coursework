@@ -13,13 +13,13 @@
 packages/app/
 ├── src/
 │   ├── components/
-│   │   ├── Layout.tsx
-│   │   └── GameBoard.test.tsx
+│   │   └── Layout.tsx
 │   ├── engine/
 │   │   ├── types.ts
 │   │   ├── GameEngine.ts
 │   │   ├── GameEngine.test.ts
 │   │   ├── HistoryStack.ts
+│   │   ├── HistoryStack.test.ts
 │   │   ├── StorageService.ts
 │   │   └── index.ts
 │   ├── pages/
@@ -69,6 +69,7 @@ packages/ui-library/
 │   │   ├── Button.tsx
 │   │   └── Button.test.tsx
 │   ├── GameBoard.tsx
+│   ├── GameBoard.test.tsx
 │   ├── ScorePanel.tsx
 │   ├── setupTests.ts
 │   └── index.ts

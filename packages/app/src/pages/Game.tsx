@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { GameBoard, ScorePanel } from '@my-app/ui-library'
 import { useNavigate } from 'react-router-dom'
@@ -49,9 +49,20 @@ export const Game: React.FC = () => {
 
   const [showWin, setShowWin] = useState<boolean>(false)
 
-  const [storageWarning, setStorageWarning] = useState<boolean>(false)
+  const [storageWarning, setStorageWarning] = useState<boolean>(() => {
+    try {
+      localStorage.setItem('__ls_test__', '1')
+      localStorage.removeItem('__ls_test__')
+
+      return false
+    } catch {
+      return true
+    }
+  })
 
   const [history] = useState<HistoryStack>(() => new HistoryStack())
+
+  const recordSavedRef = useRef<boolean>(false)
 
   const handleNewGame = useCallback((): void => {
     history.clear()
@@ -61,6 +72,7 @@ export const Game: React.FC = () => {
     setHasWon(false)
     setShowWin(false)
     setStorageWarning(false)
+    recordSavedRef.current = false
     clearGameState()
   }, [history])
 
@@ -123,7 +135,7 @@ export const Game: React.FC = () => {
         saveBestScore(newHighScore)
       }
 
-      if (wonNow) {
+      if (wonNow && !recordSavedRef.current) {
         setHasWon(true)
         setShowWin(true)
         saveGameRecord({
@@ -132,9 +144,10 @@ export const Game: React.FC = () => {
           date: new Date().toISOString(),
           won: true
         })
+        recordSavedRef.current = true
       }
 
-      if (lostNow && !wonNow) {
+      if (lostNow && !wonNow && !recordSavedRef.current) {
         setGameOver(true)
         saveGameRecord({
           id: Date.now().toString(),
@@ -142,6 +155,7 @@ export const Game: React.FC = () => {
           date: new Date().toISOString(),
           won: false
         })
+        recordSavedRef.current = true
       }
 
       const saved = saveGameState({
@@ -255,7 +269,7 @@ export const Game: React.FC = () => {
       </main>
 
       <div style={{ marginTop: '16px', textAlign: 'center' }}>
-        <button onClick={() => navigate('/')} className="btn btn--secondary btn--medium">На главную</button>
+        <button onClick={handleBack} className="btn btn--secondary btn--medium">На главную</button>
       </div>
 
       {!hasMoves && !gameOver && !showWin && (
