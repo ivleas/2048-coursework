@@ -92,7 +92,7 @@ packages/ui-library/
 | react-dom | ^19.3.0 | рендеринг в DOM |
 | react-router-dom | ^7.18.5 | клиентский роутинг |
 | typescript | ~5.9.3 | статическая типизация |
-| vite | ^7.3.8 | сборщик приложения |
+| vite | 7.1.11 | сборщик приложения |
 | @vitejs/plugin-react | ^5.0.4 | поддержка React в Vite |
 | jest | ^30.2.0 | тестирование |
 | jest-environment-jsdom | ^30.2.0 | среда Jest для браузера |
