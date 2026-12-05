@@ -255,7 +255,7 @@ export const Game: React.FC = () => {
       </main>
 
       <div style={{ marginTop: '16px', textAlign: 'center' }}>
-        <button onClick={handleBack}>На главную</button>
+        <button onClick={() => navigate('/')} className="btn btn--secondary btn--medium">На главную</button>
       </div>
 
       {!hasMoves && !gameOver && !showWin && (
